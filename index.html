@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jing Zhuhua - Study Abroad Consultant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary-purple: #8B5CF6;
+  --secondary-purple: #A78BFA;
+  --light-purple: #C4B5FD;
+  --dark-purple: #6D28D9;
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.85);
+  --shadow-light: 0 8px 32px rgba(139, 92, 246, 0.15);
+  --shadow-heavy: 0 20px 60px rgba(139, 92, 246, 0.25);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, 
+    #4c566a 0%, 
+    #5e81ac 25%, 
+    #81a1c1 50%, 
+    #88c0d0 75%, 
+    #8fbcbb 100%
+  );
+  background-attachment: fixed;
+  min-height: 100vh;
+  position: relative;
+  font-weight: 300;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 动态背景 */
+.bg-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.floating-shapes {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.shape {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(45deg, 
+    rgba(255, 255, 255, 0.1), 
+    rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(10px);
+  animation: float 20s infinite linear;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+/* Header 样式 */
+header {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 60px 20px 40px;
+  backdrop-filter: blur(20px);
+  background: linear-gradient(180deg, 
+    rgba(255, 255, 255, 0.1) 0%, 
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.lang-switch {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  display: flex;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border-radius: 25px;
+  padding: 8px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-light);
+}
+
+.lang-btn {
+  padding: 8px 16px;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.lang-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 600;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #FFFFFF, #E0E7FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  color: var(--text-secondary);
+  margin-bottom: 15px;
+  font-weight: 300;
+  letter-spacing: 0.3px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  padding: 12px 24px;
+  border-radius: 50px;
+  border: 1px solid var(--glass-border);
+  font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+  font-weight: 400;
+  box-shadow: var(--shadow-light);
+  transition: all 0.3s ease;
+  margin-top: 16px;
+}
+
+.hero-badge:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-heavy);
+}
+
+/* 主要内容区域 */
+.main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px 20px;
+}
+
+.section-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  padding: 20px 24px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-light);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: slideUp 0.8s ease-out forwards;
+}
+
+.section-card:nth-child(1) { animation-delay: 0.1s; }
+.section-card:nth-child(2) { animation-delay: 0.2s; }
+.section-card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-heavy);
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+  position: relative;
+  padding-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary-purple), var(--secondary-purple));
+  border-radius: 2px;
+}
+
+.about-text {
+  line-height: 1.7;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 300;
+}
+
+/* 项目网格 */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.project-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  padding: 18px 16px;
+  text-align: center;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.1), 
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.project-card:hover::before {
+  left: 100%;
+}
+
+.project-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: var(--shadow-heavy);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.project-icon {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.project-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.project-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  font-weight: 300;
+}
+
+/* 联系方式 */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  font-weight: 300;
+  font-size: 14px;
+}
+
+.contact-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(8px);
+}
+
+.contact-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 300;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--glass-border);
+  margin-top: 20px;
+}
+
+/* 语言切换动画 */
+.content-container {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.content-container:not(.active) {
+  display: none;  /* 完全隐藏，不占用空间 */
+}
+
+.content-container.active {
+  display: block;  /* 显示当前语言内容 */
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .lang-switch {
+    top: 20px;
+    right: 20px;
+    scale: 0.9;
+  }
+  
+  header {
+    padding: 50px 20px 30px;
+  }
+  
+  .section-card {
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .project-card {
+    padding: 14px 12px;
+  }
+  
+  .contact-info {
+    gap: 8px;
+  }
+  
+  .contact-item {
+    padding: 8px 12px;
+  }
+  
+  .main-content {
+    padding: 0 16px 16px;
+    max-width: 100%;
+  }
+  
+  .footer {
+    margin-top: 16px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 0 12px 12px;
+  }
+  
+  .section-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+  
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .project-card {
+    padding: 16px 14px;
+  }
+  
+  .footer {
+    margin-top: 12px;
+    padding: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-container">
+  <div class="floating-shapes"></div>
+</div>
+
+<header>
+  <div class="lang-switch">
+    <div class="lang-btn active" data-lang="zh">中文</div>
+    <div class="lang-btn" data-lang="en">EN</div>
+  </div>
+  
+  <div class="hero-content">
+    <h1 class="hero-title" id="hero-title">🎋 您好，我是 Jing 竹花</h1>
+    <p class="hero-subtitle" id="hero-subtitle">Welcome to my personal consulting space</p>
+    <div class="hero-badge" id="hero-badge">
+      一个热衷于留学咨询与个人成长扶持的持续学习者
+    </div>
+  </div>
+</header>
+
+<main class="main-content">
+  <!-- 中文内容 -->
+  <div id="content-zh" class="content-container active">
+    <section class="section-card">
+      <h2 class="section-title">关于我 About Me</h2>
+      <div class="about-text">
+        <p>· 本科211院校毕业，通过DIY自主申请成功获得香港大学、曼彻斯特大学、新加坡国立大学等多所知名院校录取通知书。现已完成海外学业归国，创办了专业的留学咨询工作室。</p>
+        <br>
+        <p>· 深耕留学咨询行业近5年，为确保服务质量，每年仅接收不超过30名学生。熟悉英国、香港、澳洲、新加坡、欧洲等国家和地区的申请全流程，拥有丰富的申请经验。</p>
+        <br>
+        <p>· 年均录取成功率达93.3%，平均每位学生获得2份offer,以下是我的工作流程与成果的介绍。</p>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">服务项目 Services</h2>
+      <div class="projects-grid">
+        <a href="zexiao.html" class="project-card">
+          <span class="project-icon">💐</span>
+          <h3 class="project-title">择校服务</h3>
+          <p class="project-desc">根据您的需求进行专业遴选</p>
+        </a>
+        <a href="wenshu.html" class="project-card">
+          <span class="project-icon">🎏</span>
+          <h3 class="project-title">文书撰写</h3>
+          <p class="project-desc">CV、PS、RL个性化产出</p>
+        </a>
+        <a href="toudi.html" class="project-card">
+          <span class="project-icon">📮</span>
+          <h3 class="project-title">申请投递</h3>
+          <p class="project-desc">全流程网申及材料投递指导</p>
+        </a>
+        <a href="mianshi.html" class="project-card">
+          <span class="project-icon">🔖</span>
+          <h3 class="project-title">面试指导</h3>
+          <p class="project-desc">面试集与模拟面试</p>
+        </a>
+        <a href="offer.html" class="project-card">
+          <span class="project-icon">🎐</span>
+          <h3 class="project-title">成功案例</h3>
+          <p class="project-desc">过往学生录取信息与评价</p>
+        </a>
+        <a href="faq.html" class="project-card">
+          <span class="project-icon">❓</span>
+          <h3 class="project-title">常见问题</h3>
+          <p class="project-desc">申请过程中的高频疑问与详细解答</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">联系方式 Contact</h2>
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="contact-icon">📧</span>
+          <span>邮箱：littlepo_office@163.com</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📱</span>
+          <span>微信：PiousBelieverinLove</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 英文内容 -->
+  <div id="content-en" class="content-container">
+    <section class="section-card">
+      <h2 class="section-title">About Me</h2>
+      <div class="about-text">
+        <p>· Graduate from a 211 university in China, successfully secured offers from prestigious institutions including HKU, University of Manchester, and NUS through DIY applications. Now returned from overseas studies and founded a professional study abroad consulting studio.</p>
+        <br>
+        <p>· Nearly 5 years of experience in the study abroad consulting industry. To ensure service quality, I accept no more than 30 students per year. Familiar with the complete application processes for UK, Hong Kong, Australia, Singapore, Europe and other regions.</p>
+        <br>
+        <p>· Annual acceptance rate of 93.3%, with an average of 2 quality offers per student. Committed to providing professional, meticulous, and responsible guidance with personalized application strategies for each student.</p>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Services</h2>
+      <div class="projects-grid">
+        <a href="zexiao.html" class="project-card">
+          <span class="project-icon">💐</span>
+          <h3 class="project-title">School Selection</h3>
+          <p class="project-desc">Precise university and program matching based on your background and goals</p>
+        </a>
+        <a href="wenshu.html" class="project-card">
+          <span class="project-icon">🎏</span>
+          <h3 class="project-title">Document Writing</h3>
+          <p class="project-desc">Personalized CV, PS, recommendation letters and other application documents</p>
+        </a>
+        <a href="toudi.html" class="project-card">
+          <span class="project-icon">📮</span>
+          <h3 class="project-title">Application Submission</h3>
+          <p class="project-desc">Full-process online application guidance and material submission tracking</p>
+        </a>
+        <a href="mianshi.html" class="project-card">
+          <span class="project-icon">🔖</span>
+          <h3 class="project-title">Interview Coaching</h3>
+          <p class="project-desc">Interview question bank sharing and one-on-one mock interview training</p>
+        </a>
+        <a href="offer.html" class="project-card">
+          <span class="project-icon">🎐</span>
+          <h3 class="project-title">Success Cases</h3>
+          <p class="project-desc">Previous students' admission records and authentic feedback reviews</p>
+        </a>
+        <a href="faq.html" class="project-card">
+          <span class="project-icon">❓</span>
+          <h3 class="project-title">FAQ</h3>
+          <p class="project-desc">Frequently asked questions and detailed answers in the application process</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Contact</h2>
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="contact-icon">📧</span>
+          <span>Email: littlepo_office@163.com</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📱</span>
+          <span>WeChat: PiousBelieverinLove</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>© 2025 Littlepo_offcial Web | Designed by Jing.</p>
+</footer>
+
+<script>
+// 创建浮动形状背景
+function createFloatingShapes() {
+  const container = document.querySelector('.floating-shapes');
+  const shapes = 15;
+  
+  for (let i = 0; i < shapes; i++) {
+    const shape = document.createElement('div');
+    shape.className = 'shape';
+    
+    const size = Math.random() * 100 + 50;
+    const startX = Math.random() * window.innerWidth;
+    const duration = Math.random() * 10 + 15;
+    const delay = Math.random() * 20;
+    
+    shape.style.width = `${size}px`;
+    shape.style.height = `${size}px`;
+    shape.style.left = `${startX}px`;
+    shape.style.animationDuration = `${duration}s`;
+    shape.style.animationDelay = `${delay}s`;
+    
+    container.appendChild(shape);
+  }
+}
+
+// 语言切换功能
+function initLanguageSwitch() {
+  const langBtns = document.querySelectorAll('.lang-btn');
+  const zhContent = document.getElementById('content-zh');
+  const enContent = document.getElementById('content-en');
+  const heroTitle = document.getElementById('hero-title');
+  const heroSubtitle = document.getElementById('hero-subtitle');
+  const heroBadge = document.getElementById('hero-badge');
+  
+  const content = {
+    zh: {
+      title: '🎋 您好，我是 Jing 竹花',
+      subtitle: 'Welcome to my personal consulting space',
+      badge: '一个热衷于留学咨询与个人成长扶持的持续学习者'
+    },
+    en: {
+      title: '🎋 Hello, I am Jing Zhuhua',
+      subtitle: 'Welcome to my personal consulting space',
+      badge: 'A continuous learner passionate about study abroad consulting and personal growth support'
+    }
+  };
+  
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      
+      // 更新按钮状态
+      langBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // 更新内容显示
+      if (lang === 'zh') {
+        zhContent.classList.add('active');
+        enContent.classList.remove('active');
+      } else {
+        enContent.classList.add('active');
+        zhContent.classList.remove('active');
+      }
+      
+      // 更新头部内容
+      heroTitle.textContent = content[lang].title;
+      heroSubtitle.textContent = content[lang].subtitle;
+      heroBadge.textContent = content[lang].badge;
+    });
+  });
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  createFloatingShapes();
+  initLanguageSwitch();
+});
+
+// 添加鼠标跟随效果
+document.addEventListener('mousemove', (e) => {
+  const cursor = document.querySelector('.cursor');
+  if (!cursor) {
+    const newCursor = document.createElement('div');
+    newCursor.className = 'cursor';
+    newCursor.style.cssText = `
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+    `;
+    document.body.appendChild(newCursor);
+  }
+  
+  const cursorElement = document.querySelector('.cursor');
+  cursorElement.style.left = e.clientX - 10 + 'px';
+  cursorElement.style.top = e.clientY - 10 + 'px';
+});
+
+// 添加滚动视差效果
+window.addEventListener('scroll', () => {
+  const scrolled = window.pageYOffset;
+  const shapes = document.querySelectorAll('.shape');
+  
+  shapes.forEach((shape, index) => {
+    const speed = (index % 3 + 1) * 0.1;
+    shape.style.transform = `translateY(${scrolled * speed}px) rotate(${scrolled * 0.1}deg)`;
+  });
+});
+</script>
+
+</body>
+</html>

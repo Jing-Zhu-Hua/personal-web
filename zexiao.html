@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💐择校服务 / School Selection Service</title>
+  <style>
+    .tagline {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      color: #fff;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      font-size:14px;
+      line-height:1.6;
+      overflow-x:hidden;
+      background: linear-gradient(180deg,#4f6fa8 0%,#1a2a4f 100%);
+      position: relative;
+      transition: background 0.3s;
+      cursor: none;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.05), transparent 60%),
+                  radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08), transparent 60%);
+      animation: bgMove 12s ease-in-out infinite alternate;
+      z-index:0;
+    }
+    @keyframes bgMove {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(-30px,20px) scale(1.1); }
+    }
+
+    /* 光标光点 */
+    .cursor-glow {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.3) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease-out;
+      box-shadow: 0 0 20px rgba(255,255,255,0.5), 0 0 40px rgba(255,255,255,0.3);
+    }
+
+    .cursor-trail {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.3s ease-out;
+    }
+
+    canvas.bg-canvas {
+      position: absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px 20px 20px;
+      position: relative;
+      z-index:1;
+    }
+    header h1 {
+      margin:0;
+      font-size:2.2rem;
+      letter-spacing:1px;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+    }
+    header p { margin:6px 0; font-size:1rem; }
+    header a { color:#fff; text-decoration: underline; }
+
+    section {
+      position: relative;
+      max-width: 850px;
+      margin: 20px auto;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      z-index:1;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s ease-out forwards;
+    }
+    section:nth-of-type(1) { animation-delay: 0.2s; }
+    section:nth-of-type(2) { animation-delay: 0.5s; }
+    section:nth-of-type(3) { animation-delay: 0.8s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    section:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.12));
+    }
+
+    h2 { border-bottom: 2px solid #fff; padding-bottom: 6px; margin-top: 0; font-size: 1.2rem; }
+
+    .sample-img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: imgFade 1s ease forwards 1.2s;
+    }
+    @keyframes imgFade { to { opacity:1; transform:translateY(0); } }
+
+    footer { text-align: center; padding: 16px 10px; margin-top: 20px; }
+
+    img, table { max-width:100%; height:auto; }
+
+    @media (max-width: 768px) {
+      body { font-size: 13px; line-height: 1.5; cursor: auto; }
+      .cursor-glow, .cursor-trail { display: none; }
+      header h1 { font-size: 1.4rem; line-height:1.2; }
+      header p { font-size:0.9rem; }
+      section { margin:16px 14px; padding:12px; }
+      h2 { font-size:1rem; margin-bottom:8px; }
+    }
+    @media (max-width:480px) {
+      header h1 { font-size:1.2rem; }
+      .tagline { font-size:0.75rem; padding:5px 10px; }
+      section { margin:12px 10px; padding:10px; }
+    }
+
+    /* ===== 语言切换 ===== */
+    .lang-text { display:none; }
+    body.lang-zh .lang-zh { display:block; }
+    body.lang-en .lang-en { display:block; }
+
+    .lang-switch { position:absolute; top:15px; right:20px; z-index:2; }
+    .lang-switch span { cursor:pointer; padding:0 5px; font-weight:bold; }
+    .lang-switch span.active { text-decoration: underline; }
+  </style>
+</head>
+<body class="lang-zh">
+
+<div class="cursor-glow"></div>
+<div class="cursor-trail"></div>
+
+<canvas class="bg-canvas"></canvas>
+
+<header>
+  <div class="lang-switch">
+    <span id="btn-zh" class="active">中文</span> | 
+    <span id="btn-en">EN</span>
+  </div>
+  <h1>
+    <span class="lang-text lang-zh">💐择校服务</span>
+    <span class="lang-text lang-en">💐School Selection Service</span>
+  </h1>
+  <p class="tagline">
+    <span class="lang-text lang-zh">Well begun is half done.</span>
+    <span class="lang-text lang-en">Well begun is half done.</span>
+  </p>
+  <p>
+    <span class="lang-text lang-zh"><a href="index.html">返回首页</a></span>
+    <span class="lang-text lang-en"><a href="index.html">Back to Home</a></span>
+  </p>
+</header>
+
+<!-- 中文内容 -->
+<div id="cn" class="container-lang" aria-hidden="false">
+<section>
+  <h2>🎠服务流程</h2>
+  <p>1. 确认申请区域与个数 → 2. 付款 → 3. 于共享文档填写个人信息（院校、绩点、实习等） → 4. 遍历所有学校并对比过往上岸学生background后产出表格 → 5. 学生确认 → 6. 后续辅导</p>
+</section>
+
+<section>
+  <h2>🎐价格</h2>
+  <p>¥ 200/个专业</p>
+</section>
+
+<section>
+  <h2>🎏案例示例</h2>
+  <p>往期学生择校表 samples：</p>
+  <img src="example1.jpg" alt="学生案例示例" class="sample-img">
+</section>
+</div>
+<!-- end cn -->
+
+<!-- 英文内容 -->
+<div id="en" class="container-lang" aria-hidden="true" style="display:none;">
+<section>
+  <h2>🎠Service Procedure</h2>
+  <p>1. Confirm application areas & number → 2. Payment → 3. Fill personal info in shared doc (school, GPA, internship, etc.) → 4. Compare past students' background for each school & produce table → 5. Student confirms → 6. Follow-up guidance</p>
+</section>
+
+<section>
+  <h2>🎐Price</h2>
+  <p>¥ 200 per major</p>
+</section>
+
+<section>
+  <h2>🎏Sample Case</h2>
+  <p>Example of previous students' selection tables:</p>
+  <img src="example1.jpg" alt="Sample case" class="sample-img">
+</section>
+</div>
+<!-- end en -->
+
+<footer>
+  <p>© 2025 Littlepo_offcial Web | Designed by Jing.</p>
+</footer>
+
+<script>
+/* 光标光点效果 */
+function initCursorGlow() {
+  const cursorGlow = document.querySelector('.cursor-glow');
+  const cursorTrail = document.querySelector('.cursor-trail');
+  let mouseX = 0, mouseY = 0;
+  let trailX = 0, trailY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    
+    cursorGlow.style.left = (mouseX - 10) + 'px';
+    cursorGlow.style.top = (mouseY - 10) + 'px';
+  });
+
+  // 拖尾效果
+  function animateTrail() {
+    trailX += (mouseX - trailX) * 0.1;
+    trailY += (mouseY - trailY) * 0.1;
+    
+    cursorTrail.style.left = (trailX - 3) + 'px';
+    cursorTrail.style.top = (trailY - 3) + 'px';
+    
+    requestAnimationFrame(animateTrail);
+  }
+  animateTrail();
+}
+
+/* 改进的背景光点动画 */
+function initFloatingLights(canvasSelector, particleCount=60){
+  const canvases = document.querySelectorAll(canvasSelector);
+  canvases.forEach(canvas=>{
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = canvas.offsetWidth;
+    let h = canvas.height = canvas.offsetHeight;
+    const particles = [];
+    
+    // 创建更丰富的粒子效果
+    for(let i=0;i<particleCount;i++){
+      particles.push({
+        x: Math.random()*w, 
+        y: Math.random()*h, 
+        r: Math.random()*3+0.5, 
+        dx: (Math.random()-0.5)*0.5, 
+        dy: (Math.random()-0.5)*0.5, 
+        alpha: Math.random()*0.6+0.2,
+        pulse: Math.random()*0.02+0.005,
+        color: {
+          r: 255,
+          g: 255 - Math.random()*50,
+          b: 255 - Math.random()*100
+        }
+      });
+    }
+    
+    function animate(){
+      ctx.clearRect(0,0,w,h);
+      
+      particles.forEach((p, i)=>{
+        // 脉冲效果
+        p.alpha += p.pulse;
+        if(p.alpha >= 0.8 || p.alpha <= 0.1) p.pulse *= -1;
+        
+        // 绘制光点
+        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r*2);
+        gradient.addColorStop(0, `rgba(${p.color.r},${p.color.g},${p.color.b},${p.alpha})`);
+        gradient.addColorStop(0.4, `rgba(${p.color.r},${p.color.g},${p.color.b},${p.alpha*0.6})`);
+        gradient.addColorStop(1, `rgba(${p.color.r},${p.color.g},${p.color.b},0)`);
+        
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r*2, 0, Math.PI*2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        // 移动
+        p.x += p.dx;
+        p.y += p.dy;
+        
+        // 边界反弹
+        if(p.x < 0 || p.x > w) p.dx *= -1;
+        if(p.y < 0 || p.y > h) p.dy *= -1;
+        
+        // 粒子间连线效果
+        for(let j = i+1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const distance = Math.sqrt((p.x-p2.x)**2 + (p.y-p2.y)**2);
+          if(distance < 100) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(255,255,255,${(100-distance)/1000})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      });
+      
+      requestAnimationFrame(animate);
+    }
+    animate();
+    
+    window.addEventListener('resize',()=>{ 
+      w=canvas.width=canvas.offsetWidth; 
+      h=canvas.height=canvas.offsetHeight; 
+    });
+  });
+}
+
+// 初始化
+initCursorGlow();
+initFloatingLights('canvas.bg-canvas', 60);
+
+/* ===== 丝滑语言切换 ===== */
+const btnZh = document.getElementById('btn-zh');
+const btnEn = document.getElementById('btn-en');
+const cnDiv = document.getElementById('cn');
+const enDiv = document.getElementById('en');
+
+function setActiveLangUI(lang){
+  btnZh.classList.toggle('active', lang==='zh');
+  btnEn.classList.toggle('active', lang==='en');
+}
+
+function switchLang(lang){
+  if(lang==='zh' && cnDiv.style.display!=='none') return;
+  if(lang==='en' && enDiv.style.display!=='none') return;
+
+  const from = lang==='en' ? cnDiv : enDiv;
+  const to   = lang==='en' ? enDiv : cnDiv;
+
+  /* 淡出当前 */
+  from.style.transition = 'opacity .28s ease, transform .28s ease';
+  from.style.opacity = '0';
+  from.style.transform = 'translateY(6px)';
+
+  setTimeout(()=>{
+    from.style.display = 'none';
+
+    /* 淡入目标 */
+    to.style.display = 'block';
+    to.style.opacity = '0';
+    to.style.transform = 'translateY(6px)';
+    void to.offsetWidth;          // 触发重排
+    to.style.transition = 'opacity .28s ease, transform .28s ease';
+    to.style.opacity = '1';
+    to.style.transform = 'translateY(0)';
+
+    setActiveLangUI(lang);
+  }, 300);
+}
+
+btnZh.addEventListener('click', ()=> switchLang('zh'));
+btnEn.addEventListener('click', ()=> switchLang('en'));
+</script>
+
+</body>
+</html>

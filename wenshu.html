@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🎏文书撰写</title>
+
+<style>
+/* ===== 全局重置，避免默认 margin 导致分界线 ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== 主体样式 ===== */
+html, body {
+  height: 100%;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  font-size:14px;
+  line-height:1.7;
+  overflow-x:hidden;
+  background: linear-gradient(180deg,#1A2A45 0%,#3B5A8A 100%);
+  position: relative;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* ===== canvas 光点 ===== */
+canvas.bg-canvas {
+  position: absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ===== 顶部版头 ===== */
+header {
+  position: relative;
+  /* 去掉背景色，完全透明，融入 body 渐变 */
+  background: transparent;
+  padding: 30px 20px;
+  text-align: center;
+  overflow: visible;
+  z-index:3;
+  border: none;
+}
+
+header h1 {
+  margin: 0 0 12px 0;        /* 增加标题与副标题间距 */
+  font-size: 2.4rem;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 5px rgba(0,0,0,0.6);
+}
+
+header .subtitle {
+  margin-top: 0;
+  margin-bottom: 14px;       /* 增加副标题与返回首页间距 */
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+header .tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+header a {
+  color: #fff;
+  text-decoration: underline;
+  transition: color 0.3s;
+}
+header a:hover { color: #87CEFA; }
+
+/* 右上角语言切换（中文 | EN） */
+.lang-switch {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  font-size: 0.95rem;
+  color: #fff;
+  z-index:4;
+  user-select: none;
+}
+.lang-switch span {
+  margin: 0 6px;
+  cursor: pointer;
+  opacity: 0.95;
+}
+.lang-switch span.active {
+  text-decoration: underline;
+  color: #87CEFA;
+  font-weight: 700;
+}
+
+/* ===== 主体容器（用于过渡） ===== */
+.container-lang {
+  position: relative;
+  z-index:2;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+/* ===== 浮块样式（和你原来一致） ===== */
+section{
+  position: relative;
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 24px;
+  background: rgba(20,40,70,0.85);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index:1;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 1s ease-out forwards;
+}
+section:nth-of-type(1) { animation-delay: 0.2s; }
+section:nth-of-type(2) { animation-delay: 0.5s; }
+section:nth-of-type(3) { animation-delay: 0.8s; }
+section:nth-of-type(4) { animation-delay: 1.1s; }
+section:nth-of-type(5) { animation-delay: 1.4s; }
+section:nth-of-type(6) { animation-delay: 1.7s; }
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h2{
+  border-bottom:2px solid #fff;
+  padding-bottom:6px; margin-top:0;
+}
+
+.projects{
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap:20px; margin-top:16px;
+}
+
+.project{
+  background: rgba(50, 80, 110, 0.7);
+  padding:16px;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  transition: transform .3s, box-shadow .3s, background .3s;
+}
+.project h3{
+  margin:0 0 8px 0;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+}
+.project:hover, .project.touch-hover{
+  transform: translateY(-8px) scale(1.05);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  background: linear-gradient(135deg, rgba(70,120,180,0.85), rgba(40,80,140,0.85));
+}
+.project ul{ margin:0 0 8px 18px; }
+.muted{ opacity:.9; }
+
+.img-wrap{
+  display:grid; gap:14px; margin-top:10px;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+}
+.img-wrap img{
+  width:100%; border-radius:8px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.35);
+}
+
+a{ color:#fff; text-decoration:underline; }
+
+/* ===== 轮播样式 ===== */
+.slider-container {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  z-index: 2;
+  background: rgba(10,20,40,0.12);
+}
+
+.slider-wrapper {
+  display:flex;
+  transition: transform 0.5s ease;
+}
+
+.slider-wrapper img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  display:block;
+  margin: 0 auto;
+  border-radius: 12px;
+  cursor:pointer;
+}
+
+.nav-btn {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:36px; height:36px;
+  background: rgba(20,40,70,0.6);
+  color:#fff; border:none; border-radius:50%;
+  font-size:1.2rem; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.3); z-index:3;
+}
+.nav-btn:hover { background: rgba(40,70,120,0.8); transform: translateY(-50%) scale(1.06); }
+.prev { left:10px; } .next { right:10px; }
+
+.dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display:flex; gap:6px;
+}
+.dot { width:8px; height:8px; border-radius:50%; background: rgba(20,40,70,0.5); cursor:pointer; transition: all 0.3s; }
+.dot.active { background:#87CEFA; transform:scale(1.2); }
+
+/* modal */
+#img-modal {
+  position: fixed; z-index:9999; left:0; top:0;
+  width:100%; height:100%; display:none;
+  background-color: rgba(0,0,0,0.85);
+  justify-content:center; align-items:center;
+}
+#img-modal img { max-width:90%; max-height:90%; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.7); }
+#close-modal { position:absolute; top:20px; right:30px; font-size:3rem; color:#fff; cursor:pointer; }
+
+/* ===== footer ===== */
+footer {
+  position: relative;
+  /* 同样去掉背景色，完全透明 */
+  background: transparent;
+  text-align: center;
+  padding: 20px;
+  overflow: hidden;
+  z-index:3;
+}
+
+.tag{
+  display:inline-block; padding:2px 8px; border:1px solid rgba(255,255,255,.6);
+  border-radius:999px; font-size:.85rem; margin-left:8px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+  header h1 { font-size: 1.6rem; }
+  section { padding: 16px; }
+  .projects { gap: 12px; }
+  .project { padding: 12px; }
+  .img-wrap { gap: 10px; }
+  .lang-switch { top: 12px; right: 12px; }
+}
+
+@media (max-width: 480px) {
+  header h1 { font-size: 1.2rem; }
+  section { margin: 12px 10px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<canvas class="bg-canvas"></canvas>
+
+<header>
+  <h1 id="hdr-title">🎏文书撰写</h1>
+  <p class="subtitle" id="hdr-sub">
+    Words are my way of experiencing the world.
+    <br>
+    <span class="tag" id="hdr-tag">一对一个性化书写</span>
+  </p>
+  <p><a href="index.html" id="hdr-home">返回首页</a></p>
+
+  <div class="lang-switch" aria-hidden="false">
+    <span id="lang-zh" class="active" role="button">中文</span>
+    <span id="lang-sep">|</span>
+    <span id="lang-en" role="button">EN</span>
+  </div>
+</header>
+
+<!-- 中文版本（你原始的中文内容一字不删 — 我直接把你给的完整中文 HTML 放在这里） -->
+<div id="cn" class="container-lang" aria-hidden="false">
+  <!-- 以下内容为用户原始中文 HTML（保持原样） -->
+<section>
+  <h2>服务内容 - Service Content </h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📄 简历 - Curriculum Vitae</h3>
+      <ul>
+        <li>加强专业相关度、深化术语、量化成果</li>
+        <li>统一结构与版式，关键信息前置</li>
+        <li>中英双语润色，ATS友好</li>
+      </ul>
+      <p class="muted">交付：深化思路（Word/Google Docs）+ PDF 定稿</p>
+    </div>
+
+    <div class="project">
+      <h3>🔖 个人陈述 - Personal Statement</h3>
+      <ul>
+        <li>拆解申请专业的课程描述并标记重点</li>
+        <li>Brain Storm一对一访谈挖掘素材，梳理Storyline</li>
+        <li>差异化思考+亮点塑造，避免模板化</li>
+      </ul>
+      <p class="muted">交付：Xmind写作逻辑思维导图 + PDF定稿</p>
+    </div>
+
+    <div class="project">
+      <h3>📮 推荐信 - Reference Letter</h3>
+      <ul>
+        <li>定位推荐人关系、职责与佐证材料</li>
+        <li>匹配专业要求、refresh候选亮点</li>
+        <li>措辞规范、避免敏感与重复</li>
+      </ul>
+      <p class="muted">交付：写作思路（Word/Google Docs）+ PDF 定稿</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>流程与价格 - Workflow & Pricing</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>🧩 服务流程</h3>
+      <p>1. 确定专业 → 2. 付款 → 3.拆解专业课程项目并规整为共享文档，对重点进行highlight → 4. 深度访谈与资料收集 → 5. 初稿撰写 → 6. 学生提出修改建议 → 7. 定稿与翻译规整</p>
+    </div>
+
+    <div class="project">
+      <h3>💸 价格区间</h3>
+      <ul>
+        <li>CV：<b>¥1200</b> /份</li>
+        <li>PS：<b>¥2.5-3k</b> /篇（同方向可取交集点写，每多交集一篇+500r）</li>
+        <li>RL：<b>¥800</b> /封</li>
+        <li>打包套餐：<b>¥2500</b>（CV+RL*2）</li>
+      </ul>
+      <p class="muted">* 实际价格以复杂度与周期为准</p>
+    </div>
+
+    <div class="project">
+      <h3>⏱️ 时间与协作</h3>
+      <ul>
+        <li>普通周期：3–7 天 / 件（含修改）</li>
+        <li>急单：可加急安排（视档期）</li>
+        <li>协作：微信 + 腾讯共享文档实时跟进</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>文书节选 - Writing Sample</h2>
+  <div class="slider-container">
+    <div class="slider-wrapper" id="slider_cn">
+      <img src="my_ps.jpg" alt="CV 样例">
+      <img src="my_cv.jpg" alt="PS 样例">
+      <img src="my_rl.jpg" alt="RL 样例">
+    </div>
+    <button class="nav-btn prev" id="prevBtn_cn">‹</button>
+    <button class="nav-btn next" id="nextBtn_cn">›</button>
+    <div class="dots" id="dots_cn"></div>
+  </div>
+
+  <div id="img-modal_cn" class="img-modal" style="display:none;">
+    <span id="close-modal_cn">&times;</span>
+    <img id="modal-img_cn" src="" alt="">
+  </div>
+</section>
+
+<section>
+  <h2>常见问答 - FAQ</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📌 Q：会不会与ta人撞稿？</h3>
+      <p>100%不会，所有文书内容基于您的真实经历一对一定制，绝不会套用模板复写，我将把写作思路一同给您；</p>
+    </div>
+    <div class="project">
+      <h3>📌 Q：英文润色的标准？</h3>
+      <p>遵循学术与招生语域，确保语法、用词与连贯性，必要时会参考文献以书写；</p>
+    </div>
+    <div class="project">
+      <h3>📌 Q：隐私如何保障？</h3>
+      <p>您的所有资料仅用于本次申请撰写，不做外部分享或训练用途，请您放心。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>联系方式 - Contact Details</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📧 E-mail</h3>
+      <p>littlepo_office@163.com</p>
+    </div>
+    <div class="project">
+      <h3>📱 Wechat</h3>
+      <p>PiousBelieverinLove</p>
+    </div>
+    <div class="project">
+      <h3>📮 提交资料</h3>
+      <p>建议以 PDF/Word 形式发送现有的个人相关资料，便于快速评估与报价。</p>
+    </div>
+  </div>
+</section>
+</div>
+<!-- end cn -->
+
+<!-- 英文版本（all translated — 完整） -->
+<div id="en" class="container-lang" aria-hidden="true" style="display:none;">
+<section>
+  <h2>Service Content</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📄 Curriculum Vitae</h3>
+      <ul>
+        <li>Enhance professional relevance, refine terminology, and quantify achievements</li>
+        <li>Unify structure and formatting; prioritize key information</li>
+        <li>Bilingual polishing (Chinese & English), ATS-friendly</li>
+      </ul>
+      <p class="muted">Deliverables: Refined concept (Word/Google Docs) + Final PDF</p>
+    </div>
+
+    <div class="project">
+      <h3>🔖 Personal Statement</h3>
+      <ul>
+        <li>Analyze target program course descriptions and mark essential points</li>
+        <li>One-on-one brainstorming interviews to mine material and shape a clear storyline</li>
+        <li>Differentiate your narrative and craft highlights to avoid templated text</li>
+      </ul>
+      <p class="muted">Deliverables: Xmind writing logic map + Final PDF</p>
+    </div>
+
+    <div class="project">
+      <h3>📮 Reference Letter</h3>
+      <ul>
+        <li>Identify referee relationship, responsibilities and supporting evidence</li>
+        <li>Match program requirements and refresh candidate highlights</li>
+        <li>Polished wording to avoid repetition and sensitive phrasing</li>
+      </ul>
+      <p class="muted">Deliverables: Writing plan (Word/Google Docs) + Final PDF</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Workflow & Pricing</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>🧩 Service Workflow</h3>
+      <p>1. Confirm program → 2. Payment → 3. Break down program courses & projects and organize into a shared doc, highlight key points → 4. In-depth interview & materials collection → 5. Draft writing → 6. Applicant requests revisions → 7. Finalization & translation</p>
+    </div>
+
+    <div class="project">
+      <h3>💸 Price Range</h3>
+      <ul>
+        <li>CV: <b>¥1200</b> /piece</li>
+        <li>PS: <b>¥2.5-3k</b> /essay (for overlapping directions we can extract intersections; each additional intersection +¥500)</li>
+        <li>RL: <b>¥800</b> /letter</li>
+        <li>Package: <b>¥2500</b> (CV + 2 RLs)</li>
+      </ul>
+      <p class="muted">* Actual price depends on complexity and lead time</p>
+    </div>
+
+    <div class="project">
+      <h3>⏱️ Timeline & Collaboration</h3>
+      <ul>
+        <li>Standard: 3–7 days / item (includes revisions)</li>
+        <li>Expedited: available depending on schedule</li>
+        <li>Collaboration: WeChat + Tencent Docs for real-time follow-up</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Writing Sample</h2>
+  <div class="slider-container">
+    <div class="slider-wrapper" id="slider_en">
+      <img src="my_ps.jpg" alt="PS sample">
+      <img src="my_cv.jpg" alt="CV sample">
+      <img src="my_rl.jpg" alt="RL sample">
+    </div>
+    <button class="nav-btn prev" id="prevBtn_en">‹</button>
+    <button class="nav-btn next" id="nextBtn_en">›</button>
+    <div class="dots" id="dots_en"></div>
+  </div>
+
+  <div id="img-modal_en" class="img-modal" style="display:none;">
+    <span id="close-modal_en">&times;</span>
+    <img id="modal-img_en" src="" alt="">
+  </div>
+</section>
+
+<section>
+  <h2>FAQ</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📌 Q: Will my essays collide with others' submissions?</h3>
+      <p>Never. All documents are customized 1:1 based on your real experiences — templates are never reused. I will provide the writing rationale as well.</p>
+    </div>
+    <div class="project">
+      <h3>📌 Q: What are the standards for English polishing?</h3>
+      <p>We follow academic and admissions language register to ensure grammar, diction, and coherence. References are used when necessary.</p>
+    </div>
+    <div class="project">
+      <h3>📌 Q: How is privacy protected?</h3>
+      <p>All your materials are used only for this application and will not be shared externally or used for training. Please rest assured.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Contact Details</h2>
+  <div class="projects">
+    <div class="project">
+      <h3>📧 E-mail</h3>
+      <p>littlepo_office@163.com</p>
+    </div>
+    <div class="project">
+      <h3>📱 WeChat</h3>
+      <p>PiousBelieverinLove</p>
+    </div>
+    <div class="project">
+      <h3>📮 Submit Materials</h3>
+      <p>Please send existing personal materials in PDF/Word format for a quick assessment and quotation.</p>
+    </div>
+  </div>
+</section>
+</div>
+<!-- end en -->
+
+<footer>
+  <p id="footer-text">© 2025 Littlepo_offcial Web | Designed by Jing.</p>
+  <canvas class="bg-canvas"></canvas>
+</footer>
+
+<script>
+/* ===== 漂浮光点统一管理（保持原逻辑） ===== */
+function initFloatingLights(canvasSelector, particleCount=40){
+  const canvases = document.querySelectorAll(canvasSelector);
+  canvases.forEach(canvas=>{
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = canvas.offsetWidth;
+    let h = canvas.height = canvas.offsetHeight;
+
+    const particles = [];
+    for(let i=0;i<particleCount;i++){
+      particles.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*3+1,
+        dx: (Math.random()-0.5)*0.4,
+        dy: (Math.random()-0.5)*0.4,
+        alpha: Math.random()*0.5+0.1
+      });
+    }
+
+    function animate(){
+      ctx.clearRect(0,0,w,h);
+      particles.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+        ctx.fill();
+        p.x += p.dx; p.y += p.dy;
+        if(p.x<0||p.x>w) p.dx*=-1;
+        if(p.y<0||p.y>h) p.dy*=-1;
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize',()=>{ 
+      w=canvas.width=canvas.offsetWidth; 
+      h=canvas.height=canvas.offsetHeight; 
+    });
+  });
+}
+initFloatingLights('canvas.bg-canvas', 40);
+
+/* ===== 通用轮播初始化函数（支持多个容器） ===== */
+function initSlider(wrapperId, prevId, nextId, dotsId){
+  const wrapper = document.getElementById(wrapperId);
+  if(!wrapper) return;
+  const slides = wrapper.querySelectorAll('img');
+  let idx = 0;
+  const dotsContainer = document.getElementById(dotsId);
+
+  // create dots
+  slides.forEach((_, i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0 ? ' active' : '');
+    dot.addEventListener('click', ()=> goTo(i));
+    if(dotsContainer) dotsContainer.appendChild(dot);
+  });
+
+  function updateDots(){
+    if(!dotsContainer) return;
+    const dots = dotsContainer.querySelectorAll('.dot');
+    dots.forEach((d,i)=> d.classList.toggle('active', i===idx));
+  }
+
+  function goTo(i){
+    idx = i;
+    wrapper.style.transform = `translateX(-${i*100}%)`;
+    updateDots();
+  }
+
+  // prev/next
+  const prevBtn = document.getElementById(prevId);
+  const nextBtn = document.getElementById(nextId);
+  if(prevBtn) prevBtn.addEventListener('click', ()=> goTo((idx - 1 + slides.length) % slides.length));
+  if(nextBtn) nextBtn.addEventListener('click', ()=> goTo((idx + 1) % slides.length));
+
+  // image click -> shared modal
+  slides.forEach(img=>{
+    img.addEventListener('click', ()=>{
+      openSharedModal(img.src, img.alt);
+    });
+  });
+}
+
+/* shared modal (single modal reused) */
+function openSharedModal(src, alt){
+  // choose existing modal element (cn or en): prefer common one, create on the fly if needed
+  // We'll use a global modal with id="global-img-modal"
+  let globalModal = document.getElementById('global-img-modal');
+  if(!globalModal){
+    globalModal = document.createElement('div');
+    globalModal.id = 'global-img-modal';
+    globalModal.style.position = 'fixed';
+    globalModal.style.zIndex = '99999';
+    globalModal.style.left = '0';
+    globalModal.style.top = '0';
+    globalModal.style.width = '100%';
+    globalModal.style.height = '100%';
+    globalModal.style.display = 'flex';
+    globalModal.style.justifyContent = 'center';
+    globalModal.style.alignItems = 'center';
+    globalModal.style.backgroundColor = 'rgba(0,0,0,0.85)';
+    globalModal.innerHTML = '<span id="global-close-modal" style="position:absolute;top:20px;right:30px;font-size:3rem;color:#fff;cursor:pointer;">&times;</span><img id="global-modal-img" src="" alt="" style="max-width:90%;max-height:90%;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.7);">';
+    document.body.appendChild(globalModal);
+    document.getElementById('global-close-modal').addEventListener('click', ()=> {
+      globalModal.style.display = 'none';
+    });
+  }
+  const imgEl = document.getElementById('global-modal-img');
+  imgEl.src = src;
+  imgEl.alt = alt || '';
+  globalModal.style.display = 'flex';
+}
+
+/* init both sliders (cn and en) */
+initSlider('slider_cn', 'prevBtn_cn', 'nextBtn_cn', 'dots_cn');
+initSlider('slider_en', 'prevBtn_en', 'nextBtn_en', 'dots_en');
+
+/* ===== 语言切换逻辑（带淡入淡出过渡） ===== */
+const btnZh = document.getElementById('lang-zh');
+const btnEn = document.getElementById('lang-en');
+const sep = document.getElementById('lang-sep');
+const cnDiv = document.getElementById('cn');
+const enDiv = document.getElementById('en');
+const hdrTitle = document.getElementById('hdr-title');
+const hdrSub = document.getElementById('hdr-sub');
+const hdrTag = document.getElementById('hdr-tag');
+const hdrHome = document.getElementById('hdr-home');
+
+function setActiveLangUI(lang){
+  if(lang==='zh'){
+    btnZh.classList.add('active');
+    btnEn.classList.remove('active');
+  } else {
+    btnEn.classList.add('active');
+    btnZh.classList.remove('active');
+  }
+}
+
+/* smooth switch with fade */
+function switchLang(lang){
+  // if already in that lang, return
+  if(lang==='zh' && cnDiv.style.display !== 'none') return;
+  if(lang==='en' && enDiv.style.display !== 'none') return;
+
+  // fade out visible
+  const from = (lang==='en') ? cnDiv : enDiv;
+  const to = (lang==='en') ? enDiv : cnDiv;
+
+  // update header immediate text for accessibility & clarity
+  if(lang==='en'){
+    hdrTitle.innerText = '🎏 Document Writing';
+    hdrSub.innerHTML = 'Words are my way of experiencing the world.<br><span class="tag">One-to-One Customized Writing</span>';
+    hdrHome.innerText = 'Back to Home';
+  } else {
+    hdrTitle.innerText = '🎏文书撰写';
+    hdrSub.innerHTML = 'Words are my way of experiencing the world.<br><span class="tag">一对一个性化书写</span>';
+    hdrHome.innerText = '返回首页';
+  }
+
+  // fade out
+  from.style.opacity = '1';
+  from.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+  from.style.opacity = '0';
+  from.style.transform = 'translateY(6px)';
+
+  setTimeout(()=>{
+    from.style.display = 'none';
+    // show target
+    to.style.display = 'block';
+    to.style.opacity = '0';
+    to.style.transform = 'translateY(6px)';
+    // reflow
+    void to.offsetWidth;
+    to.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+    to.style.opacity = '1';
+    to.style.transform = 'translateY(0)';
+
+    setActiveLangUI(lang);
+  }, 300);
+}
+
+/* attach events */
+btnZh.addEventListener('click', ()=> switchLang('zh'));
+btnEn.addEventListener('click', ()=> switchLang('en'));
+
+/* 初始触发动画（保留原动画节奏） */
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('section').forEach((s, i)=>{
+    s.style.animationDelay = (0.18 + i*0.12) + 's';
+  });
+});
+</script>
+
+</body>
+</html>
